@@ -1,0 +1,192 @@
+# Qwen3-VL-8B OPO training on eight GPUs.
+defaults:
+- ppo_trainer
+- _self_
+data:
+  prompt_mode: qwen3vl
+  max_prompt_length: 8192
+  max_response_length: 20480
+  train_batch_size: 64
+  return_raw_chat: true
+  return_multi_modal_inputs: false
+  custom_cls:
+    path: recipe/opo/rewards.py
+    name: CustomRLHFDataset
+  filter_overlong_prompts: false
+  train_files:
+  - ???
+  val_files: []
+  dataloader_num_workers: 0
+  filter_overlong_prompts_workers: 8
+actor_rollout_ref:
+  hybrid_engine: true
+  model:
+    custom_chat_template: '{% set image_count = namespace(value=0) %}{% set video_count = namespace(value=0) %}{%-
+      if tools %}{{- ''<|im_start|>system\n'' }}{%- if messages[0][''role''] == ''system'' %}{%- if messages[0][''content'']
+      is string %}{{- messages[0][''content''] }}{%- else %}{{- messages[0][''content''][0][''text''] }}{%- endif
+      %}{%- else %}{{- ''You are a helpful assistant.'' }}{%- endif %}{{- "\n\n# Tools\n\nYou may call one or more
+      functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools>
+      XML tags:\n<tools>" }}{%- for tool in tools %}{{- "\n" }}{{- tool | tojson }}{%- endfor %}{{- "\n</tools>\n\nFor
+      each function call, return a json object with function name and arguments within <tool_call></tool_call> XML
+      tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n"
+      }}{% for message in messages %}{% if message[''role''] != ''system'' or loop.first == false %}{%- if (message.role
+      == "user") or (message.role == "system" and not loop.first) or (message.role == "assistant" and not message.tool_calls)
+      %}<|im_start|>{{ message[''role''] }}
+
+      {% if message[''content''] is string %}{{ message[''content''] }}<|im_end|>
+
+      {% else %}{% for content in message[''content''] %}{% if content[''type''] == ''image'' or ''image'' in content
+      or ''image_url'' in content %}{% set image_count.value = image_count.value + 1 %}{% if add_vision_id %}Picture
+      {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{% elif content[''type''] ==
+      ''video'' or ''video'' in content %}{% set video_count.value = video_count.value + 1 %}{% if add_vision_id
+      %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{% elif ''text'' in
+      content %}{{ content[''text''] }}{% endif %}{% endfor %}<|im_end|>
+
+      {% endif %}{%- elif message.role == "assistant" %}{{- ''<|im_start|>'' + message.role }}{%- if message.content
+      %}{{- ''\n'' + message.content }}{%- endif %}{%- for tool_call in message.tool_calls %}{%- if tool_call.function
+      is defined %}{%- set tool_call = tool_call.function %}{%- endif %}{{- ''\n<tool_call>\n{"name": "'' }}{{-
+      tool_call.name }}{{- ''", "arguments": '' }}{{- tool_call.arguments | tojson }}{{- ''}\n</tool_call>'' }}{%-
+      endfor %}{{- ''<|im_end|>\n'' }}{%- elif message.role == "tool" %}{%- if (loop.index0 == 0) or (messages[loop.index0
+      - 1].role != "tool") %}{{- ''<|im_start|>user'' }}{%- endif %}{{- ''\n<tool_response>\n'' }}{% if message[''content'']
+      is string %}{{ message.content }}{% else %}{% for content in message[''content''] %}{% if content[''type'']
+      == ''image'' or ''image'' in content or ''image_url'' in content %}{% set image_count.value = image_count.value
+      + 1 %}{% if add_vision_id %}Picture {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{%
+      elif content[''type''] == ''video'' or ''video'' in content %}{% set video_count.value = video_count.value
+      + 1 %}{% if add_vision_id %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{%
+      elif content[''type''] == ''text'' or ''text'' in content %}{{ content[''text''] }}{% endif %}{% endfor %}{%
+      endif %}{{- ''\n</tool_response>'' }}{%- if loop.last or (messages[loop.index0 + 1].role != "tool") %}{{-
+      ''<|im_end|>\n'' }}{%- endif %}{%- endif %}{% endif %}{% endfor %}{%- else %}{% for message in messages %}{%
+      if loop.first and message[''role''] != ''system'' %}<|im_start|>system
+
+      You are a helpful assistant.<|im_end|>
+
+      {% endif %}{%- if (message.role == "user") or (message.role == "system" and not loop.first) or (message.role
+      == "assistant" and not message.tool_calls) %}<|im_start|>{{ message[''role''] }}
+
+      {% if message[''content''] is string %}{{ message[''content''] }}<|im_end|>
+
+      {% else %}{% for content in message[''content''] %}{% if content[''type''] == ''image'' or ''image'' in content
+      or ''image_url'' in content %}{% set image_count.value = image_count.value + 1 %}{% if add_vision_id %}Picture
+      {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{% elif content[''type''] ==
+      ''video'' or ''video'' in content %}{% set video_count.value = video_count.value + 1 %}{% if add_vision_id
+      %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{% elif ''text'' in
+      content %}{{ content[''text''] }}{% endif %}{% endfor %}<|im_end|>
+
+      {% endif %}{%- elif message.role == "assistant" %}{{- ''<|im_start|>'' + message.role }}{%- if message.content
+      %}{{- ''\n'' + message.content }}{%- endif %}{%- for tool_call in message.tool_calls %}{%- if tool_call.function
+      is defined %}{%- set tool_call = tool_call.function %}{%- endif %}{{- ''\n<tool_call>\n{"name": "'' }}{{-
+      tool_call.name }}{{- ''", "arguments": '' }}{{- tool_call.arguments | tojson }}{{- ''}\n</tool_call>'' }}{%-
+      endfor %}{{- ''<|im_end|>\n'' }}{%- elif message.role == "tool" %}{%- if (loop.index0 == 0) or (messages[loop.index0
+      - 1].role != "tool") %}{{- ''<|im_start|>user'' }}{%- endif %}{{- ''\n<tool_response>\n'' }}{% if message[''content'']
+      is string %}{{ message.content }}{% else %}{% for content in message[''content''] %}{% if content[''type'']
+      == ''image'' or ''image'' in content or ''image_url'' in content %}{% set image_count.value = image_count.value
+      + 1 %}{% if add_vision_id %}Picture {{ image_count.value }}: {% endif %}<|vision_start|><|image_pad|><|vision_end|>{%
+      elif content[''type''] == ''video'' or ''video'' in content %}{% set video_count.value = video_count.value
+      + 1 %}{% if add_vision_id %}Video {{ video_count.value }}: {% endif %}<|vision_start|><|video_pad|><|vision_end|>{%
+      elif content[''type''] == ''text'' or ''text'' in content %}{{ content[''text''] }}{% endif %}{% endfor %}{%
+      endif %}{{- ''\n</tool_response>'' }}{%- if loop.last or (messages[loop.index0 + 1].role != "tool") %}{{-
+      ''<|im_end|>\n'' }}{%- endif %}{%- endif %}{% endfor %}{%- endif %}{% if add_generation_prompt %}<|im_start|>assistant
+
+      {% endif %}'
+    use_remove_padding: true
+    use_fused_kernels: true
+    path: ???
+  rollout:
+    name: sglang
+    custom: {}
+    multi_turn:
+      enable: true
+      max_assistant_turns: 5
+      tool_config_path: recipe/opo/configs/image_zoom_in_tool_qwen3vl_config.yaml
+      opo_enable: true
+      opo_partial_budget: 6
+      opo_initial_rollouts: 2
+      opo_full_reproduction: true
+      opo_sibling_iou_threshold: 0.99
+      opo_sibling_max_attempt_multiplier: 2
+      opo_sibling_baseline_epsilon: 1.0
+      opo_sibling_light_threshold: 0.10
+      opo_sibling_heavy_threshold: 0.50
+      max_user_turns: 5
+      max_parallel_calls: 1
+      opo_top_logprobs_num: 10
+      opo_sample_baseline_window_tokens: 16
+    calculate_log_probs: true
+    log_prob_micro_batch_size_per_gpu: 1
+    tensor_model_parallel_size: 1
+    mode: async
+    n: 8
+    max_model_len: 32768
+    max_num_seqs: 32
+    max_num_batched_tokens: 16384
+    engine_kwargs:
+      sglang:
+        attention_backend: flashinfer
+        mm_attention_backend: sdpa
+        chunked_prefill_size: 2048
+        cuda_graph_max_bs: 64
+        schedule_conservativeness: 0.3
+        disable_fast_image_processor: false
+        opo_fast_processor_on_cpu: true
+    gpu_memory_utilization: 0.5
+    enforce_eager: false
+    free_cache_engine: true
+    enable_chunked_prefill: true
+  actor:
+    optim:
+      lr: 1e-6
+    ppo_mini_batch_size: 8
+    ppo_micro_batch_size_per_gpu: 1
+    use_kl_loss: false
+    kl_loss_coef: 0.0
+    kl_loss_type: low_var_kl
+    entropy_coeff: 0.0
+    checkpoint:
+      hf_export_interval: 20
+      save_contents:
+      - model
+      - hf_model
+      - optimizer
+      - extra
+    ulysses_sequence_parallel_size: 1
+    fsdp_config:
+      param_offload: true
+      optimizer_offload: true
+  ref:
+    log_prob_micro_batch_size_per_gpu: 8
+    fsdp_config:
+      param_offload: true
+custom_reward_function:
+  path: recipe/opo/rewards.py
+  name: compute_score
+algorithm:
+  opo_advantage_mode: local_hard_global_soft
+  adv_estimator: grpo
+  use_kl_in_reward: false
+  judge_failure_policy: mask
+  judge_failure_max_rate: 0.05
+  judge_failure_min_calls: 32
+  kl_ctrl:
+    kl_coef: 0.0
+  opo_local_adv_weight: 1.0
+trainer:
+  critic_warmup: 0
+  max_actor_ckpt_to_keep: null
+  validate_recovery_checkpoint: true
+  logger:
+  - console
+  val_before_train: false
+  enable_validation: false
+  n_gpus_per_node: 8
+  nnodes: 1
+  save_freq: 5
+  test_freq: -1
+  project_name: OPO
+  experiment_name: OPO-8B
+  total_training_steps: 200
+  stop_after_step: null
+  resume_mode: auto
+  default_local_dir: outputs/OPO-8B/checkpoints
+ray_kwargs:
+  ray_init:
+    include_dashboard: false

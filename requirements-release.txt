@@ -1,0 +1,8 @@
+-c constraints-training.txt
+-e .[sglang,vision]
+requests
+Pillow
+PyYAML
+opencv-python-headless
+backports.asyncio.runner; python_version < "3.11"
+ninja

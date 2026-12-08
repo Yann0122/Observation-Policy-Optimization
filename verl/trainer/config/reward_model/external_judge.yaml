@@ -1,0 +1,5 @@
+# Score completed rollouts with the answer and crop judges through the reward loop.
+use_reward_loop: true
+reward_manager: naive
+enable: false
+launch_reward_fn_async: false

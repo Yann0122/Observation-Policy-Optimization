@@ -1,0 +1,30 @@
+tools:
+  - class_name: "verl.tools.image_zoom_in_tool.ImageZoomInTool"
+    config:
+      bbox_coordinate_mode: normalized_1000
+      qwen3vl_crop_output: true
+      type: native
+    tool_schema:
+      type: "function"
+      function:
+        name: "image_zoom_in_tool"
+        description: "Zoom in on a specific region of an image using its bounding box and object label."
+        parameters:
+          type: "object"
+          properties:
+            bbox_2d:
+              type: "array"
+              items:
+                type: "number"
+                minimum: 0
+                maximum: 1000
+              minItems: 4
+              maxItems: 4
+              description: "Four coordinates [x1, y1, x2, y2] from top left to bottom right. Normalize x to 0–1000 across the width and y to 0–1000 across the height of the image selected by img_idx."
+            label:
+              type: "string"
+              description: "The name or label of the object in the specified bounding box."
+            img_idx:
+              type: "integer"
+              description: "0-based index into the currently visible image list, including the original input images followed by tool-returned crops from earlier turns."
+          required: ["bbox_2d", "label", "img_idx"]

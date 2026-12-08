@@ -1,0 +1,16 @@
+{
+  "python": "3.10.20",
+  "cuda": "12.8",
+  "cudnn_runtime": 91600,
+  "torch": "2.9.1",
+  "transformers": "4.57.1",
+  "sglang": "0.5.6",
+  "ray": "2.56.1",
+  "tensordict": "0.10.0",
+  "flash-attn": "2.8.3",
+  "opencv-python-headless": "4.8.1.78",
+  "torchvision": "0.24.1",
+  "qwen-vl-utils": "0.0.14",
+  "pillow": "12.2.0",
+  "flashinfer-python": "0.5.3"
+}
