@@ -13,6 +13,128 @@ OPO learns where to look when reasoning with images through two components:
 - **Uncertainty-guided Observation Branching (UOB):** explores alternative observation actions from shared reasoning prefixes.
 - **Evidence-Localized Advantage Attribution (ELAA):** assigns visual evidence feedback to the corresponding observation actions.
 
+## Results
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2">Model</th>
+      <th rowspan="2">Tool</th>
+      <th rowspan="2">Param.</th>
+      <th colspan="3">V*</th>
+      <th colspan="3">HR-Bench 4K</th>
+      <th colspan="3">HR-Bench 8K</th>
+    </tr>
+    <tr>
+      <th>Attr.</th><th>Spatial</th><th>Overall</th>
+      <th>FSP</th><th>FCP</th><th>Overall</th>
+      <th>FSP</th><th>FCP</th><th>Overall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><th colspan="12" align="left">Closed-source models</th></tr>
+    <tr align="center">
+      <td align="left">GPT-5 mini</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>78.6</td> <td>–</td><td>–</td><td>78.6</td> <td>–</td><td>–</td><td>74.4</td>
+    </tr>
+    <tr align="center">
+      <td align="left">GPT-5.2</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>75.9</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Claude Opus 4.6</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>66.5</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Gemini-3 Pro</td><td>–</td><td>–</td>
+      <td>–</td><td>–</td><td>88.0</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Kimi K2.5</td><td>–</td><td>1T-A32B</td>
+      <td>–</td><td>–</td><td>77.0</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr><th colspan="12" align="left">Open-source models</th></tr>
+    <tr align="center">
+      <td align="left">LLaVA-OV</td><td>×</td><td>7B</td>
+      <td>75.7</td><td>75.0</td><td>75.4</td> <td>72.0</td><td>54.0</td><td>63.0</td> <td>67.3</td><td>52.3</td><td>59.8</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen2.5-VL</td><td>×</td><td>7B</td>
+      <td>73.9</td><td>67.1</td><td>71.2</td> <td>85.2</td><td>52.2</td><td>68.8</td> <td>78.8</td><td>51.8</td><td>65.3</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen2.5-VL</td><td>×</td><td>32B</td>
+      <td>87.8</td><td>88.1</td><td>87.9</td> <td>89.8</td><td>58.0</td><td>73.9</td> <td>84.5</td><td>56.3</td><td>70.4</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3-VL</td><td>Zoom</td><td>235B-A22B</td>
+      <td>–</td><td>–</td><td>93.7</td> <td>–</td><td>–</td><td><ins>85.4</ins></td> <td>–</td><td>–</td><td><strong>82.4</strong></td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3-VL</td><td>Zoom</td><td>30B-A3B</td>
+      <td>–</td><td>–</td><td>89.5</td> <td>–</td><td>–</td><td>82.5</td> <td>–</td><td>–</td><td>79.3</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3-VL</td><td>Zoom</td><td>32B</td>
+      <td>–</td><td>–</td><td>91.1</td> <td>–</td><td>–</td><td>84.6</td> <td>–</td><td>–</td><td>81.6</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3.5</td><td>–</td><td>397B-A17B</td>
+      <td>–</td><td>–</td><td>91.1</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3.5</td><td>Code</td><td>397B-A17B</td>
+      <td>–</td><td>–</td><td><strong>95.8</strong></td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Qwen3-VL-8B†</td><td>Zoom</td><td>8B</td>
+      <td>91.3</td><td>82.9</td><td>88.0</td> <td><ins>92.5</ins></td><td><ins>70.3</ins></td><td>81.4</td> <td>87.8</td><td><ins>65.3</ins></td><td>76.5</td>
+    </tr>
+    <tr><th colspan="12" align="left">Specialized visual reasoning methods</th></tr>
+    <tr align="center">
+      <td align="left">SEAL</td><td>WF</td><td>7B</td>
+      <td>74.8</td><td>76.3</td><td>75.4</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">DyFo</td><td>WF</td><td>7B</td>
+      <td>80.0</td><td>82.9</td><td>81.2</td> <td>–</td><td>–</td><td>–</td> <td>–</td><td>–</td><td>–</td>
+    </tr>
+    <tr align="center">
+      <td align="left">ZoomEye</td><td>WF</td><td>7B</td>
+      <td><ins>93.9</ins></td><td>85.5</td><td>90.6</td> <td>84.3</td><td>55.0</td><td>69.6</td> <td><ins>88.5</ins></td><td>50.0</td><td>69.3</td>
+    </tr>
+    <tr align="center">
+      <td align="left">DeepEyes</td><td>Zoom</td><td>7B</td>
+      <td>91.3</td><td><ins>88.2</ins></td><td>90.1</td> <td>91.3</td><td>59.0</td><td>75.1</td> <td>86.8</td><td>58.5</td><td>72.6</td>
+    </tr>
+    <tr align="center">
+      <td align="left">DeepEyesV2</td><td>General</td><td>7B</td>
+      <td>–</td><td>–</td><td>81.8</td> <td>–</td><td>–</td><td>77.9</td> <td>–</td><td>–</td><td>73.8</td>
+    </tr>
+    <tr align="center">
+      <td align="left">Thyme-RL</td><td>Code</td><td>7B</td>
+      <td>83.5</td><td>80.3</td><td>82.2</td> <td>91.0</td><td>63.0</td><td>77.0</td> <td>86.5</td><td>57.5</td><td>72.0</td>
+    </tr>
+    <tr align="center">
+      <td align="left">ZwZ-8B</td><td>×</td><td>8B</td>
+      <td>–</td><td>–</td><td>91.1</td> <td>–</td><td>–</td><td>84.4</td> <td>–</td><td>–</td><td><ins>82.0</ins></td>
+    </tr>
+    <tr align="center">
+      <td align="left">SenseNova-MARS</td><td>C+S</td><td>8B</td>
+      <td>–</td><td>–</td><td>92.2</td> <td>–</td><td>–</td><td>83.1</td> <td>–</td><td>–</td><td>78.4</td>
+    </tr>
+    <tr><th colspan="12" align="left">Ours</th></tr>
+    <tr align="center">
+      <td align="left"><a href="https://huggingface.co/Yann0122/OPO-8B">OPO-8B</a></td><td>Zoom</td><td>8B</td>
+      <td><strong>95.65</strong></td><td><strong>93.42</strong></td><td><ins>94.76</ins></td> <td><strong>96.25</strong></td><td><strong>76.00</strong></td><td><strong>86.13</strong></td> <td><strong>90.50</strong></td><td><strong>70.75</strong></td><td>80.63</td>
+    </tr>
+  </tbody>
+</table>
+
+**Bold** and <ins>underline</ins> indicate the highest and second-highest reported accuracies in each column, respectively. A dash (–) indicates an unreported or inapplicable result. LLaVA-OV stands for LLaVA-OneVision.
+
+**Tool** · Zoom = image zoom-in · WF = visual search workflow · Code = code execution · General = general-purpose tools · C+S = cropping and search · × = no tool
+
 ## Installation
 
 Use a Linux x86-64 machine with Python 3.10, eight 80 GB NVIDIA GPUs, a CUDA toolkit with `nvcc`, and a driver that supports CUDA 12.8. Package versions are recorded in [environment.json](docs/environment.json). Run the commands from the repository root.
